@@ -1,5 +1,6 @@
 import { Suspense, lazy, useRef, useState, type MouseEvent } from "react";
 import { useReplayWhenHydrated } from "@/lib/prehydration";
+import bezmezhLogo from "@/assets/korea/logo-bezmezh.webp";
 import { Logo } from "./Logo";
 
 const loadMenu = () => import("./MobileMenu");
@@ -66,9 +67,21 @@ export function Header() {
   return (
     <header className="pk-paper sticky top-0 z-40 border-b border-line max-lg:bg-none lg:static lg:border-b-0">
       <div className="mx-auto flex items-center justify-between gap-3 px-5 py-3 md:max-w-[680px] lg:max-w-[1360px] lg:flex-wrap lg:gap-6 lg:px-10 lg:py-5">
-        <a href="#top" aria-label="PointCamp — на початок сторінки" className="block leading-none">
-          <Logo className="h-6 text-ink lg:h-[30px]" />
-        </a>
+        <div className="flex items-center gap-2.5 lg:gap-3.5">
+          <a href="#top" aria-label="PointCamp — на початок сторінки" className="block leading-none">
+            <Logo className="h-6 text-ink lg:h-[30px]" />
+          </a>
+          <span aria-hidden="true" className="text-[18px] leading-none font-black lg:text-[22px]">
+            ×
+          </span>
+          <img
+            src={bezmezhLogo}
+            alt="Безмеж"
+            width={299}
+            height={51}
+            className="block h-5 w-auto lg:h-[26px]"
+          />
+        </div>
 
         <nav aria-label="Розділи сторінки" className="hidden flex-wrap gap-7 lg:flex">
           {NAV_LINKS.map((link) => (
