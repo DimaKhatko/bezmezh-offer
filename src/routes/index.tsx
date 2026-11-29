@@ -2,7 +2,6 @@ import { lazy, Suspense, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/korea/Header";
 import { Hero } from "@/components/korea/Hero";
-import { FAQ } from "@/lib/faq";
 
 /*
  * Code splitting (as in pointcamp-winter): every section after the Hero is a lazy chunk.
@@ -39,29 +38,7 @@ function Deferred({ children }: { children: ReactNode }) {
 }
 
 import ogImagePath from "@/assets/korea/og-image.jpg";
-import { BUILD_DATE } from "@/lib/buildDate.generated";
-import {
-  CITIES,
-  END_ISO,
-  MAX_GROUP_SIZE,
-  PAGE_DESCRIPTION,
-  PAGE_TITLE,
-  PARTICIPANT_AGE,
-  PRICE_EUR,
-  PRICE_EXTRAS,
-  SEARCH_INDEXABLE,
-  SITE_URL,
-  START_ISO,
-  TRIP_SUMMARY,
-  TRIP_TITLE,
-  ageRange,
-  groupSize,
-} from "@/lib/korea";
-
-const ORG_ID = "https://pointcamp.com.ua/#organization";
-const PAGE_ID = `${SITE_URL}#webpage`;
-const EVENT_ID = `${SITE_URL}#event`;
-const FAQ_ID = `${SITE_URL}#faq`;
+import { PAGE_DESCRIPTION, PAGE_TITLE, SITE_URL } from "@/lib/korea";
 
 /**
  * OG image: 1200×630 screenshot of the desktop hero (see CLAUDE.md, «Re-shoot»). Imported
@@ -75,132 +52,13 @@ const OG_IMAGE = {
   alt: "PointCamp Korea 2027: весняні канікули в Південній Кореї для підлітків та молоді. Дівчата в ханбоках біля палацу Кьонбоккун",
 };
 
-/** «Переліт (від 1200 €); оформлення візи — 100 €; …» from the Price list. */
-const extrasText = PRICE_EXTRAS.map(
-  (item) => `${item.text.charAt(0).toLowerCase()}${item.text.slice(1)} (${item.note})`,
-).join("; ");
-
-/**
- * JSON-LD @graph: the brand (same node and @id as on every PointCamp landing, so crawlers
- * and AI search merge them into one entity), this page, the trip as an Event with its
- * public Offer, and the FAQ (built from the same FAQ array as the visible section). All
- * trip values come from src/lib/korea.ts; age and group size only when they are real
- * values. Everything here must match the visible page.
- */
-function structuredData() {
-  const age = ageRange(PARTICIPANT_AGE);
-  const capacity = groupSize(MAX_GROUP_SIZE);
-
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Organization",
-        "@id": ORG_ID,
-        name: "Point Camp",
-        alternateName: "PointCamp",
-        url: "https://pointcamp.com.ua/",
-        logo: `${SITE_URL}favicon-512x512.png`,
-        foundingDate: "2011",
-        sameAs: [
-          "https://www.facebook.com/pointcamp",
-          "https://www.instagram.com/point_camp",
-          "https://t.me/pointcamp",
-        ],
-        contactPoint: {
-          "@type": "ContactPoint",
-          telephone: "+380662217373",
-          contactType: "customer service",
-          email: "contact@pointcamp.com.ua",
-          availableLanguage: ["uk"],
-        },
-      },
-      {
-        "@type": "WebPage",
-        "@id": PAGE_ID,
-        url: SITE_URL,
-        name: PAGE_TITLE,
-        description: PAGE_DESCRIPTION,
-        inLanguage: "uk",
-        dateModified: BUILD_DATE,
-        primaryImageOfPage: {
-          "@type": "ImageObject",
-          url: OG_IMAGE.url,
-          width: OG_IMAGE.width,
-          height: OG_IMAGE.height,
-        },
-        about: { "@id": EVENT_ID },
-        hasPart: { "@id": FAQ_ID },
-        publisher: { "@id": ORG_ID },
-      },
-      {
-        "@type": "Event",
-        "@id": EVENT_ID,
-        name: TRIP_TITLE,
-        description: TRIP_SUMMARY,
-        image: OG_IMAGE.url,
-        url: SITE_URL,
-        inLanguage: "uk",
-        startDate: START_ISO,
-        endDate: END_ISO,
-        eventStatus: "https://schema.org/EventScheduled",
-        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-        ...(age
-          ? {
-              typicalAgeRange: `${age.min}-${age.max}`,
-              audience: {
-                "@type": "PeopleAudience",
-                suggestedMinAge: age.min,
-                suggestedMaxAge: age.max,
-              },
-            }
-          : {}),
-        ...(capacity ? { maximumAttendeeCapacity: capacity } : {}),
-        location: CITIES.map((city) => ({
-          "@type": "Place",
-          name: city.name,
-          alternateName: city.alternateName,
-          address: {
-            "@type": "PostalAddress",
-            addressLocality: city.name,
-            addressCountry: "KR",
-          },
-        })),
-        organizer: { "@id": ORG_ID },
-        performer: { "@id": ORG_ID },
-        offers: {
-          "@type": "Offer",
-          price: String(PRICE_EUR),
-          priceCurrency: "EUR",
-          availability: "https://schema.org/InStock",
-          url: `${SITE_URL}#price`,
-          validFrom: BUILD_DATE,
-          description: `${PRICE_EUR} € за 10 днів у Кореї. Окремо оплачуються: ${extrasText}.`,
-        },
-      },
-      {
-        "@type": "FAQPage",
-        "@id": FAQ_ID,
-        url: `${SITE_URL}#faq`,
-        inLanguage: "uk",
-        isPartOf: { "@id": PAGE_ID },
-        mainEntity: FAQ.map((item) => ({
-          "@type": "Question",
-          name: item.question,
-          acceptedAnswer: { "@type": "Answer", text: item.answer },
-        })),
-      },
-    ],
-  };
-}
-
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: PAGE_TITLE },
       { name: "description", content: PAGE_DESCRIPTION },
-      // Private offer (PRIVATE_OFFER), before launch or with placeholders left: NOINDEX_REASONS in korea.ts.
-      ...(SEARCH_INDEXABLE ? [] : [{ name: "robots", content: "noindex, follow" }]),
+      // A presentation for one school, not a public page: never in search.
+      { name: "robots", content: "noindex, nofollow" },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Point Camp" },
       { property: "og:locale", content: "uk_UA" },
@@ -217,14 +75,6 @@ export const Route = createFileRoute("/")({
       { name: "twitter:description", content: PAGE_DESCRIPTION },
       { name: "twitter:image", content: OG_IMAGE.url },
       { name: "twitter:image:alt", content: OG_IMAGE.alt },
-    ],
-    // No canonical on a noindex page: the two signals should not be combined.
-    links: SEARCH_INDEXABLE ? [{ rel: "canonical", href: SITE_URL }] : [],
-    scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify(structuredData()),
-      },
     ],
   }),
   component: Index,

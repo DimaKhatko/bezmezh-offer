@@ -9,7 +9,7 @@ import {
   VISA_EUR,
 } from "@/lib/korea";
 
-/* ---------- FAQ copy (edit here). Faq.tsx renders it; the JSON-LD FAQPage in src/routes/index.tsx reads the same array. */
+/* ---------- FAQ copy (edit here). Faq.tsx renders it. */
 
 export const FAQ: { question: string; answer: string }[] = [
   {

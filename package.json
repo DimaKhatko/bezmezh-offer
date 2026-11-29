@@ -4,9 +4,9 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
-    "dev": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/write-seo.mjs && vite dev",
-    "build": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/write-seo.mjs && vite build && node scripts/defer-client-js.mjs",
-    "build:dev": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/write-seo.mjs && vite build --mode development && node scripts/defer-client-js.mjs",
+    "dev": "vite dev",
+    "build": "vite build && node scripts/defer-client-js.mjs",
+    "build:dev": "vite build --mode development && node scripts/defer-client-js.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",

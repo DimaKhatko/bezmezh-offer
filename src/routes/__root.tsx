@@ -11,19 +11,8 @@ import {
 import appCss from "../styles.css?url";
 import kyivTypeSansUrl from "../assets/fonts/KyivTypeSans-Sub.woff2?url";
 import paperTileUrl from "../assets/korea/paper-tile.webp?url";
-import { GTM_ID } from "@/lib/analytics";
 import { PAGE_TITLE } from "@/lib/korea";
 import { PREHYDRATION_GUARD } from "@/lib/prehydration";
-
-/**
- * Deferred Google Tag Manager (same loader as pointcamp-winter). `window.dataLayer` is
- * declared in <head> right away (so `lead_submit` pushes are never lost); gtm.js itself
- * is injected 3 s after `load` or on the first pointerdown / scroll / keydown /
- * touchstart, whichever comes first. GTM then processes everything already queued in
- * dataLayer, including the `gtm.js` event pushed here (the same event the standard
- * snippet pushes), so Page View / GA4 / Meta Pixel tags fire as before.
- */
-const GTM_LOADER = `(function(w,d){var done=0,ev=['pointerdown','scroll','keydown','touchstart'];function load(){if(done)return;done=1;ev.forEach(function(e){w.removeEventListener(e,load)});w.dataLayer=w.dataLayer||[];w.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});var j=d.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id=${GTM_ID}';d.head.appendChild(j)}ev.forEach(function(e){w.addEventListener(e,load,{passive:true})});function later(){setTimeout(load,3000)}if(d.readyState==='complete')later();else w.addEventListener('load',later)})(window,document);`;
 
 function NotFoundComponent() {
   return (
@@ -134,8 +123,6 @@ export const Route = createRootRoute({
     scripts: [
       // Holds submits and taps on JS-only buttons until hydration (src/lib/prehydration.ts).
       { children: PREHYDRATION_GUARD },
-      // Declared before anything else runs; gtm.js itself is deferred (GTM_LOADER).
-      { children: "window.dataLayer=window.dataLayer||[];" },
     ],
   }),
   shellComponent: RootShell,
@@ -151,17 +138,6 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {/* Google Tag Manager (noscript): must be in body, never head */}
-        <noscript>
-          <iframe
-            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-            title="Google Tag Manager"
-          />
-        </noscript>
-        <script dangerouslySetInnerHTML={{ __html: GTM_LOADER }} />
         {children}
         <Scripts />
       </body>
