@@ -75,6 +75,15 @@ export const CITIES: { name: string; alternateName: string }[] = [
  */
 export const LAUNCHED = true;
 
+/** Public address of this page: the private school offer, not korea.pointcamp.com.ua. */
+export const SITE_URL = "https://bezmezh-offer.pointcamp.com.ua/";
+
+/**
+ * Private offer for one school group and a copy of korea.pointcamp.com.ua: always noindex,
+ * never in the sitemap, so it does not compete with the public Korea landing in search.
+ */
+export const PRIVATE_OFFER = true;
+
 /* ---------- Derived (do not edit) */
 
 /** True while a value still contains a «[…]» placeholder. */
@@ -95,6 +104,7 @@ export const PENDING_PLACEHOLDERS: string[] = Object.entries({
  * left out of sitemap.xml (scripts/write-seo.mjs prints the reasons on every build).
  */
 export const NOINDEX_REASONS: string[] = [
+  ...(PRIVATE_OFFER ? ["PRIVATE_OFFER = true (private school offer, never indexed)"] : []),
   ...(LAUNCHED ? [] : ["LAUNCHED = false (flip it to true only on launch day)"]),
   ...PENDING_PLACEHOLDERS.map((p) => `placeholder left: ${p}`),
 ];

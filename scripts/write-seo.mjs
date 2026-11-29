@@ -10,9 +10,7 @@
 // robots.txt is not touched: it keeps allowing crawling, otherwise crawlers could not see
 // the noindex.
 import { writeFileSync } from "node:fs";
-import { NOINDEX_REASONS, SEARCH_INDEXABLE } from "../src/lib/korea.ts";
-
-const SITE_URL = "https://korea.pointcamp.com.ua/";
+import { NOINDEX_REASONS, SEARCH_INDEXABLE, SITE_URL } from "../src/lib/korea.ts";
 
 function kyivToday() {
   for (const timeZone of ["Europe/Kyiv", "Europe/Kiev"]) {

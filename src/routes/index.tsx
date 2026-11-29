@@ -50,6 +50,7 @@ import {
   PRICE_EUR,
   PRICE_EXTRAS,
   SEARCH_INDEXABLE,
+  SITE_URL,
   START_ISO,
   TRIP_SUMMARY,
   TRIP_TITLE,
@@ -57,7 +58,6 @@ import {
   groupSize,
 } from "@/lib/korea";
 
-const SITE_URL = "https://korea.pointcamp.com.ua/";
 const ORG_ID = "https://pointcamp.com.ua/#organization";
 const PAGE_ID = `${SITE_URL}#webpage`;
 const EVENT_ID = `${SITE_URL}#event`;
@@ -199,9 +199,7 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: PAGE_TITLE },
       { name: "description", content: PAGE_DESCRIPTION },
-      // Bing Webmaster Tools site verification: keep permanently (removing it unverifies the site).
-      { name: "msvalidate.01", content: "BF4250F50D78E77F8D1A4C8F71BA2B54" },
-      // Until launch: LAUNCHED = false or placeholders left (NOINDEX_REASONS in korea.ts).
+      // Private offer (PRIVATE_OFFER), before launch or with placeholders left: NOINDEX_REASONS in korea.ts.
       ...(SEARCH_INDEXABLE ? [] : [{ name: "robots", content: "noindex, follow" }]),
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Point Camp" },
@@ -220,7 +218,8 @@ export const Route = createFileRoute("/")({
       { name: "twitter:image", content: OG_IMAGE.url },
       { name: "twitter:image:alt", content: OG_IMAGE.alt },
     ],
-    links: [{ rel: "canonical", href: SITE_URL }],
+    // No canonical on a noindex page: the two signals should not be combined.
+    links: SEARCH_INDEXABLE ? [{ rel: "canonical", href: SITE_URL }] : [],
     scripts: [
       {
         type: "application/ld+json",
