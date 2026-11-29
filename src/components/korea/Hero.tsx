@@ -67,12 +67,6 @@ export function Hero() {
 
           <div className="mt-1 flex flex-col gap-3 lg:mt-0 lg:flex-row lg:flex-wrap lg:gap-4">
             <a
-              className="pk-btn box-border min-h-14 w-full lg:box-content lg:min-h-[52px] lg:w-auto"
-              href="#form"
-            >
-              Залишити заявку
-            </a>
-            <a
               className="pk-btn pk-btn--ghost box-border w-full lg:box-content lg:w-auto"
               href="#program"
             >

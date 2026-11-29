@@ -173,7 +173,7 @@ function structuredData() {
           price: String(PRICE_EUR),
           priceCurrency: "EUR",
           availability: "https://schema.org/InStock",
-          url: `${SITE_URL}#form`,
+          url: `${SITE_URL}#price`,
           validFrom: BUILD_DATE,
           description: `${PRICE_EUR} € за 10 днів у Кореї. Окремо оплачуються: ${extrasText}.`,
         },

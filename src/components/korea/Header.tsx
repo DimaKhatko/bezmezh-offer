@@ -23,9 +23,9 @@ const NAV_LINKS: readonly { href: string; label: string; wideOnly?: boolean }[] 
 
 /**
  * Site header from 01-header-hero.
- * Below lg: sticky paper bar with hairline, «Заявка» and a burger that opens the menu sheet
+ * Below lg: sticky paper bar with hairline and a burger that opens the menu sheet
  * (MobileMenu, lazy-loaded on the first tap).
- * From lg: logo, inline anchors and «Залишити заявку»; not sticky (as in the desktop reference).
+ * From lg: logo and inline anchors; not sticky (as in the desktop reference).
  */
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -82,22 +82,7 @@ export function Header() {
           ))}
         </nav>
 
-        {/* Short label between lg and xl, where the full one would push the button onto a
-            second row; the accessible name is always the full label. */}
-        <a
-          className="pk-btn pk-btn--ink hidden min-h-12 lg:inline-flex"
-          href="#form"
-          aria-label="Залишити заявку"
-        >
-          <span className="xl:hidden">Заявка</span>
-          <span className="hidden xl:inline">Залишити заявку</span>
-        </a>
-
         <div className="flex items-center gap-2.5 lg:hidden">
-          <a className="pk-btn pk-btn--ink min-h-11 px-4 text-[15px]" href="#form">
-            Заявка
-          </a>
-
           <button
             ref={burgerRef}
             type="button"

@@ -2,17 +2,20 @@ import type { CSSProperties } from "react";
 import { responsive } from "@/lib/responsive";
 import sakuraSticker from "@/assets/korea/sticker-sakura.webp";
 import markerArrow from "@/assets/korea/marker-arrow-red.svg";
-import { LeadForm } from "./LeadForm";
 
 const photoSignRooftop = responsive("photo-seoul-sign-rooftop");
+
+const PHONE = { href: "tel:+380662217373", text: "+38 066 221 73 73" };
+const TELEGRAM_URL = "https://t.me/point_camp";
 
 const tilt = (deg: number) => ({ "--tilt": `${deg}deg` }) as CSSProperties;
 
 /**
- * Final CTA from 10-form (#contact) with the lead form (#form).
- * Below lg (md–lg centred at 640 px): text, collage (350 × 370 px box), form.
- * From lg: two columns, text + collage (400 px box) left, form right.
- * Collage: top row spray + SEOUL polaroid side by side, bottom row note + arrow towards the form. The lime spray carries the page's only
+ * Closing section (#contact) from 10-form, without the lead form: the offer page only
+ * describes the trip. The form card is replaced by a card with direct contacts.
+ * Below lg (md–lg centred at 640 px): text, collage (350 × 370 px box), contacts.
+ * From lg: two columns, text + collage (400 px box) left, contacts right.
+ * Collage: top row spray + SEOUL polaroid side by side, bottom row note + arrow towards the contacts. The lime spray carries the page's only
  * «KOREA '27». The section clips its overflow, as in the reference.
  */
 export function FinalCTA() {
@@ -22,17 +25,13 @@ export function FinalCTA() {
         <div className="flex flex-col gap-[18px] lg:gap-5">
           <p className="m-0 flex items-baseline gap-2.5 text-[14px] font-black tracking-[0.06em] text-ink-soft uppercase">
             <span lang="ko" className="font-kr text-[18px] font-normal tracking-normal text-ink">
-              신청
+              감사합니다
             </span>
-            <span>Заявка</span>
+            <span>Дякуємо</span>
           </p>
           <h2 className="m-0 text-[30px] leading-[1.05] font-black tracking-[-0.01em] lg:text-[40px]">
-            Хочете поїхати з нами до Кореї?
+            Дякуємо, що дочитали. Поїхали з нами!
           </h2>
-          <p className="m-0 text-[17px] leading-[1.55] text-ink-soft lg:max-w-[40ch] lg:text-[19px]">
-            Залиште заявку — і ми звʼяжемося з вами, розкажемо деталі й допоможемо з усім: від
-            квитків до візи.
-          </p>
 
           <div className="relative my-1 h-[370px] md:w-[350px] lg:mt-4 lg:mb-0 lg:h-[400px] lg:w-auto">
             <div className="pk-spray absolute top-[6px] left-[-10px] box-border h-[190px] w-[250px] px-7 py-[26px] lg:top-0 lg:left-[-20px] lg:h-[250px] lg:w-[360px] lg:px-12 lg:py-10">
@@ -93,7 +92,23 @@ export function FinalCTA() {
           </div>
         </div>
 
-        <LeadForm />
+        <div className="pk-card grid gap-4 px-6 py-7">
+          <h3 className="m-0 text-[22px] leading-[1.25] font-black">Звʼязатися з нами напряму</h3>
+          <a
+            className="pk-btn pk-btn--ink box-border min-h-14 w-full px-4 text-center"
+            href={PHONE.href}
+          >
+            <span className="whitespace-nowrap">{PHONE.text}</span>
+          </a>
+          <a
+            className="pk-btn pk-btn--ghost box-border min-h-14 w-full px-4 text-center"
+            href={TELEGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Написати в Telegram
+          </a>
+        </div>
       </div>
     </section>
   );

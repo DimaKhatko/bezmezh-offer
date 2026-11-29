@@ -1,7 +1,7 @@
 import { FAQ } from "@/lib/faq";
 
 /**
- * FAQ (#faq), between Price and the lead form. Native <details> (first one open), no JS
+ * FAQ (#faq), between Price and the closing contacts section. Native <details> (first one open), no JS
  * accordion, so every answer is in the prerendered HTML for crawlers and AI search. The
  * +/× icon and marker reset are the `.kr-faq` rules in src/styles.css.
  * Below 960 px (60rem): one column. From 960 px: 1fr / 1.9fr, the left column sticks at 96 px.
@@ -22,10 +22,10 @@ export function Faq() {
           </h2>
           <p className="m-0 text-[17px] leading-[1.55] text-ink-soft min-[60rem]:text-[19px]">
             Не знайшли відповіді?{" "}
-            <a href="#form" className="font-bold text-ink underline underline-offset-[3px]">
-              Залиште заявку
+            <a href="#contact" className="font-bold text-ink underline underline-offset-[3px]">
+              Напишіть або зателефонуйте нам
             </a>{" "}
-            — ми зателефонуємо й усе розповімо.
+            — ми все розповімо.
           </p>
         </div>
 

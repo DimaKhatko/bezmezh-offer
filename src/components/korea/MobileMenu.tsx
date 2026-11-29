@@ -58,14 +58,6 @@ export default function MobileMenu({
               ))}
             </ul>
           </nav>
-
-          <a
-            className="pk-btn box-border min-h-14 w-full"
-            href="#form"
-            onClick={(event) => onLinkClick(event, "#form")}
-          >
-            Залишити заявку
-          </a>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

@@ -7,10 +7,6 @@ import { PaperDivider } from "./PaperDivider";
 
 const COPY = {
   duration: "10 днів, 9 ночей",
-  cta: "Забронювати місце",
-  /** Small note under the button; the client may change it. */
-  ctaNote:
-    "Залиште заявку — ми зателефонуємо, розповімо про умови бронювання й відповімо на питання.",
 };
 
 const INCLUDED: ReactNode[] = [
@@ -59,12 +55,6 @@ export function Price() {
                 <strong className="text-ink">Дати:</strong> {TRIP_DATES}
               </span>
             </div>
-            <a className="pk-btn box-border min-h-14 w-full" href="#form">
-              {COPY.cta}
-            </a>
-            <p className="m-0 text-[13px] leading-[1.45] font-semibold text-ink-soft">
-              {COPY.ctaNote}
-            </p>
           </div>
 
           <div className="pk-card p-6">
