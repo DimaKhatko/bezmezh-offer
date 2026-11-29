@@ -1,14 +1,29 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 import {
   Outlet,
   Link,
-  createRootRouteWithContext,
+  createRootRoute,
   useRouter,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
+import kyivTypeSansUrl from "../assets/fonts/KyivTypeSans-Sub.woff2?url";
+import paperTileUrl from "../assets/korea/paper-tile.webp?url";
+import { GTM_ID } from "@/lib/analytics";
+import { PAGE_TITLE } from "@/lib/korea";
+import { PREHYDRATION_GUARD } from "@/lib/prehydration";
+
+/**
+ * Deferred Google Tag Manager (same loader as pointcamp-winter). `window.dataLayer` is
+ * declared in <head> right away (so `lead_submit` pushes are never lost); gtm.js itself
+ * is injected 3 s after `load` or on the first pointerdown / scroll / keydown /
+ * touchstart, whichever comes first. GTM then processes everything already queued in
+ * dataLayer, including the `gtm.js` event pushed here (the same event the standard
+ * snippet pushes), so Page View / GA4 / Meta Pixel tags fire as before.
+ */
+const GTM_LOADER = `(function(w,d){var done=0,ev=['pointerdown','scroll','keydown','touchstart'];function load(){if(done)return;done=1;ev.forEach(function(e){w.removeEventListener(e,load)});w.dataLayer=w.dataLayer||[];w.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});var j=d.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id=${GTM_ID}';d.head.appendChild(j)}ev.forEach(function(e){w.addEventListener(e,load,{passive:true})});function later(){setTimeout(load,3000)}if(d.readyState==='complete')later();else w.addEventListener('load',later)})(window,document);`;
 
 function NotFoundComponent() {
   return (
@@ -55,53 +70,72 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           >
             Try again
           </button>
-          <a
-            href="/"
+          <Link
+            to="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
             Go home
-          </a>
+          </Link>
         </div>
       </div>
     </div>
   );
 }
 
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Point Camp — оригінальні табори та подорожі для підлітків" },
-      {
-        name: "description",
-        content:
-          "Освітні подорожі та табори Point Camp: досвід, менторство і безпека. Подорож до Японії 2026 для підлітків.",
-      },
-      { name: "author", content: "Point Camp" },
-      {
-        property: "og:title",
-        content: "Point Camp — оригінальні табори та подорожі для підлітків",
-      },
-      {
-        property: "og:description",
-        content:
-          "Освітні подорожі та табори Point Camp: досвід, менторство і безпека. Подорож до Японії 2026 для підлітків.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "theme-color", content: "#4A316D" },
+      { title: PAGE_TITLE },
+      { name: "author", content: "PointCamp" },
+      { name: "theme-color", content: "#eae5d8" },
     ],
     links: [
+      // Only the main face is preloaded (subset, see scripts/subset-font.py); the same hashed
+      // file is referenced by @font-face in styles.css, so it is fetched once.
+      {
+        rel: "preload",
+        href: kyivTypeSansUrl,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
+      // The paper texture is the background of every section and the LCP element is the
+      // hero section, so the texture is fetched with the HTML instead of after the CSS
+      // (same hashed file as `.pk-paper` in pk.css).
+      { rel: "preload", href: paperTileUrl, as: "image", fetchPriority: "high" },
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", sizes: "any" },
-      { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
-      { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16x16.png" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
-      { rel: "manifest", href: "/site.webmanifest" },
+      { rel: "icon", href: `${import.meta.env.BASE_URL}favicon.ico`, sizes: "any" },
+      {
+        rel: "icon",
+        type: "image/png",
+        sizes: "32x32",
+        href: `${import.meta.env.BASE_URL}favicon-32x32.png`,
+      },
+      {
+        rel: "icon",
+        type: "image/png",
+        sizes: "16x16",
+        href: `${import.meta.env.BASE_URL}favicon-16x16.png`,
+      },
+      {
+        rel: "icon",
+        type: "image/png",
+        sizes: "48x48",
+        href: `${import.meta.env.BASE_URL}favicon-48x48.png`,
+      },
+      { rel: "apple-touch-icon", href: `${import.meta.env.BASE_URL}apple-touch-icon.png` },
+      { rel: "manifest", href: `${import.meta.env.BASE_URL}site.webmanifest` },
+    ],
+    scripts: [
+      // Holds submits and taps on JS-only buttons until hydration (src/lib/prehydration.ts).
+      { children: PREHYDRATION_GUARD },
+      // Declared before anything else runs; gtm.js itself is deferred (GTM_LOADER).
+      { children: "window.dataLayer=window.dataLayer||[];" },
     ],
   }),
   shellComponent: RootShell,
@@ -110,54 +144,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
-function RootShell({ children }: { children: React.ReactNode }) {
+function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="uk">
       <head>
-        {/* Google Tag Manager */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-PGJNFD95');",
-          }}
-        />
-        {/* End Google Tag Manager */}
-        {/* Fonts — loaded async (off the critical path) so they don't block first paint.
-            Primary text uses self-hosted "Kyiv Type Sans" (font-display: swap); the
-            Google stylesheet only provides the Zen Maru Gothic fallback. */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          rel="preload"
-          as="style"
-          href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap"
-        />
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              "(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap';l.media='print';l.onload=function(){this.media='all'};document.head.appendChild(l);})();",
-          }}
-        />
-        <noscript>
-          <link
-            rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap"
-          />
-        </noscript>
         <HeadContent />
       </head>
       <body>
-        {/* Google Tag Manager (noscript) */}
+        {/* Google Tag Manager (noscript): must be in body, never head */}
         <noscript>
           <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-PGJNFD95"
+            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
             height="0"
             width="0"
             style={{ display: "none", visibility: "hidden" }}
             title="Google Tag Manager"
           />
         </noscript>
-        {/* End Google Tag Manager (noscript) */}
+        <script dangerouslySetInnerHTML={{ __html: GTM_LOADER }} />
         {children}
         <Scripts />
       </body>
@@ -166,11 +170,5 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
-
-  return (
-    <QueryClientProvider client={queryClient}>
-      <Outlet />
-    </QueryClientProvider>
-  );
+  return <Outlet />;
 }
